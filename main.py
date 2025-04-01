@@ -168,6 +168,14 @@ def convert_to_speech():
                                     message = f'File Saved Successfully at:\n\n'
                                               f'{save_path}')
 
+            if reader_pdf is None and file_read_txt is None and doc is None and user_entry.get('0.0', 'end').strip() != '':
+                tts = gTTS(text = user_entry.get('0.0', 'end'), lang = complete_language_detail[1],
+                           tld = complete_language_detail[2])
+                tts.save(save_path)
+                messagebox.showinfo(title = 'Text Converted',
+                                    message = f'File Saved Successfully at:\n\n'
+                                              f'{save_path}')
+
 
 
 
