@@ -4,13 +4,15 @@ from languages import languages_accents
 from tkinter import filedialog
 from PyPDF2 import PdfReader
 from tkinter import messagebox
+import docx
 
 #All Languages Full Name
 all_languages = [language[0] for language in languages_accents]
 
 #Global Variable
-reader = None
-file_opened = None
+reader_pdf = None
+file_opened_txt = None
+doc = None
 
 #Constants
 SCREEN_BACKGROUND_COLOR = '#8174A0'
@@ -51,11 +53,16 @@ language_combobox.grid(column = 1, row = 1, padx = 10, sticky = 'w')
 
 #Delete File Function
 def delete_file():
+    global doc, reader_pdf, file_opened_txt
     user_entry.config(state = 'normal')
     user_entry.delete('1.0', 'end')
     user_entry.insert('end', 'Write Your Text Here / '
                              'If a File is Uploaded, the File Path '
                              'will be Shown Here.')
+    delete_file_button.grid_forget()
+    doc = None
+    reader_pdf = None
+    file_opened_txt = None
 
 
 #Delete File Button
@@ -72,27 +79,30 @@ def clear_text_widget(file_path):
     delete_file_button.grid(column=1, row=3, sticky='w',
                             padx=10, pady=10)
 
-
-
 #Upoload File Function
 def upload_file():
-    global reader, file_opened
+    global reader_pdf, file_opened_txt, doc
     file_path = filedialog.askopenfilename()
+
     if file_path.lower().endswith('.pdf'):
-        reader = PdfReader(file_path)
+        reader_pdf = PdfReader(file_path)
         clear_text_widget(file_path = file_path)
 
     elif file_path.lower().endswith('.txt'):
         with open(file_path, encoding = 'UTF-8') as file:
-            file_opened = file.read()
+            file_opened_txt = file.read()
         clear_text_widget(file_path = file_path)
+
+    elif file_path.lower().endswith('.docx'):
+        doc = docx.Document(file_path)
+        clear_text_widget(file_path = file_path)
+
     elif file_path == '':
         return
+
     else:
         messagebox.showinfo(title = 'File Format Not Supported',
                             message = 'Please Upload a .txt or a .pdf File.')
-
-
 
 #Upload a File Button
 upload_file_button = tk.Button(text ='Upload File', font = BUTTON_FONT,
@@ -100,6 +110,8 @@ upload_file_button = tk.Button(text ='Upload File', font = BUTTON_FONT,
                                relief = 'sunken', command = upload_file)
 upload_file_button.grid(column = 1, row = 2, sticky ='w',
                         padx = 10, pady = 10)
+
+#Convert to Speech Function
 
 #Convert to Speech Button
 tts_button = tk.Button(text = 'Convert to\n'
