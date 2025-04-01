@@ -132,6 +132,7 @@ def convert_to_speech():
             messagebox.showinfo(title = 'No Save Route Selected',
                                 message = 'Please Select a Save Route.')
             return
+
         else:
             if file_read_txt is not None:
                 tts = gTTS(text = file_read_txt, lang = complete_language_detail[1],
@@ -140,6 +141,7 @@ def convert_to_speech():
                 messagebox.showinfo(title = 'File Converted',
                                     message = f'File Saved Successfully at:\n\n'
                                               f'{save_path}')
+
             if reader_pdf is not None and isinstance(reader_pdf, PdfReader):
                 pdf_entire_text = ''
                 num_of_pages = len(reader_pdf.pages)
@@ -175,18 +177,6 @@ def convert_to_speech():
                 messagebox.showinfo(title = 'Text Converted',
                                     message = f'File Saved Successfully at:\n\n'
                                               f'{save_path}')
-
-
-
-
-
-
-
-
-
-
-
-
 
 #Convert to Speech Button
 tts_button = tk.Button(text = 'Convert to\n'
