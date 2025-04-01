@@ -84,6 +84,9 @@ def clear_text_widget(file_path):
 #Upoload File Function
 def upload_file():
     global reader_pdf, file_read_txt, doc
+    doc = None
+    reader_pdf = None
+    file_read_txt = None
     file_path = filedialog.askopenfilename()
 
     if file_path.lower().endswith('.pdf'):
@@ -145,12 +148,26 @@ def convert_to_speech():
                     page_content = page.extract_text()
                     if page_content:
                         pdf_entire_text += f'\n{page_content}'
-                tts = gTTS(text=pdf_entire_text, lang=complete_language_detail[1],
-                               tld=complete_language_detail[2])
+                tts = gTTS(text = pdf_entire_text, lang = complete_language_detail[1],
+                               tld = complete_language_detail[2])
                 tts.save(save_path)
                 messagebox.showinfo(title = 'File Converted',
                                     message = f'File Saved Successfully at:\n\n'
                                               f'{save_path}')
+
+            if doc is not None:
+                doc_text = ""
+                # noinspection PyUnresolvedReferences
+                for para in doc.paragraphs:
+                    if para:
+                        doc_text += para.text + "\n"
+                tts = gTTS(text = doc_text, lang = complete_language_detail[1],
+                           tld = complete_language_detail[2])
+                tts.save(save_path)
+                messagebox.showinfo(title = 'File Converted',
+                                    message = f'File Saved Successfully at:\n\n'
+                                              f'{save_path}')
+
 
 
 
