@@ -4,6 +4,7 @@ from languages import languages_accents
 from tkinter import filedialog
 from PyPDF2 import PdfReader
 from tkinter import messagebox
+from gtts import gTTS
 import docx
 
 #All Languages Full Name
@@ -11,7 +12,7 @@ all_languages = [language[0] for language in languages_accents]
 
 #Global Variable
 reader_pdf = None
-file_opened_txt = None
+file_read_txt = None
 doc = None
 
 #Constants
@@ -49,11 +50,12 @@ language_label.grid(column = 1, row = 0, padx = 10, sticky = 'w')
 #Choose Language Combobox
 language_combobox = ttk.Combobox(values = all_languages, width = 30, justify = 'center',
                                  font = COMBOBOX_FONT, state = 'readonly')
+language_combobox.current(newindex = 12)
 language_combobox.grid(column = 1, row = 1, padx = 10, sticky = 'w')
 
 #Delete File Function
 def delete_file():
-    global doc, reader_pdf, file_opened_txt
+    global doc, reader_pdf, file_read_txt
     user_entry.config(state = 'normal')
     user_entry.delete('1.0', 'end')
     user_entry.insert('end', 'Write Your Text Here / '
@@ -62,7 +64,7 @@ def delete_file():
     delete_file_button.grid_forget()
     doc = None
     reader_pdf = None
-    file_opened_txt = None
+    file_read_txt = None
 
 
 #Delete File Button
@@ -81,7 +83,7 @@ def clear_text_widget(file_path):
 
 #Upoload File Function
 def upload_file():
-    global reader_pdf, file_opened_txt, doc
+    global reader_pdf, file_read_txt, doc
     file_path = filedialog.askopenfilename()
 
     if file_path.lower().endswith('.pdf'):
@@ -90,7 +92,7 @@ def upload_file():
 
     elif file_path.lower().endswith('.txt'):
         with open(file_path, encoding = 'UTF-8') as file:
-            file_opened_txt = file.read()
+            file_read_txt = file.read()
         clear_text_widget(file_path = file_path)
 
     elif file_path.lower().endswith('.docx'):
@@ -112,12 +114,60 @@ upload_file_button.grid(column = 1, row = 2, sticky ='w',
                         padx = 10, pady = 10)
 
 #Convert to Speech Function
+def convert_to_speech():
+    language_index = all_languages.index(language_combobox.get())
+    complete_language_detail = languages_accents[language_index]
+    if user_entry.get('0.0', 'end').strip() == '':
+        messagebox.showerror(title = 'No Text / File Found',
+                             message = 'Please Enter a Text or '
+                                       'Upload a File First.')
+        return
+
+    else:
+        save_path = filedialog.asksaveasfilename(defaultextension=".mp3", filetypes=[("MP3 files", "*.mp3")])
+        if save_path == '':
+            messagebox.showinfo(title = 'No Save Route Selected',
+                                message = 'Please Select a Save Route.')
+            return
+        else:
+            if file_read_txt is not None:
+                tts = gTTS(text = file_read_txt, lang = complete_language_detail[1],
+                           tld = complete_language_detail[2])
+                tts.save(save_path)
+                messagebox.showinfo(title = 'File Converted',
+                                    message = f'File Saved Successfully at:\n\n'
+                                              f'{save_path}')
+            if reader_pdf is not None and isinstance(reader_pdf, PdfReader):
+                pdf_entire_text = ''
+                num_of_pages = len(reader_pdf.pages)
+                for page_num in range(num_of_pages):
+                    page = reader_pdf.pages[page_num]
+                    page_content = page.extract_text()
+                    if page_content:
+                        pdf_entire_text += f'\n{page_content}'
+                tts = gTTS(text=pdf_entire_text, lang=complete_language_detail[1],
+                               tld=complete_language_detail[2])
+                tts.save(save_path)
+                messagebox.showinfo(title = 'File Converted',
+                                    message = f'File Saved Successfully at:\n\n'
+                                              f'{save_path}')
+
+
+
+
+
+
+
+
+
+
+
 
 #Convert to Speech Button
 tts_button = tk.Button(text = 'Convert to\n'
                               'Speech', font = BUTTON_FONT,
                         bg = BUTTON_COLOR, border = 4,
-                        relief = 'sunken')
+                        relief = 'sunken', command = convert_to_speech)
 tts_button.grid(column = 1, row = 2, sticky = 'e',
                 pady = 10, padx = 10)
 
