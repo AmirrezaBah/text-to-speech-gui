@@ -114,7 +114,7 @@ def main():
             messagebox.showerror('No text', 'Enter text or upload a document first.')
             return
         if not messagebox.askyesno('Online speech service',
-                                   'The text will be sent to Google for speech synthesis. Continue?'):
+                                   'The text will be sent to Google for speech synthesis. Do not send sensitive or confidential text. Continue?'):
             return
         destination = filedialog.asksaveasfilename(defaultextension='.mp3',
                                                    filetypes=[('MP3 audio', '*.mp3')])
